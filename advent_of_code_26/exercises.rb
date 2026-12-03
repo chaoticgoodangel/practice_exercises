@@ -104,27 +104,9 @@ class Day3
         # puts "checking x: #{x_idx} y: #{y_idx}"
 
         # Check for all squares starting at x, y (map[y][x])
-
-        # [0, 0] has 4 possible squares on a 5 len grid
-        # [4, 4] has 0 possible squares on a 5 len grid
-        # [3, 3] has 1 possible square
-        # [3, 1] has 1 possible square; [1, 3] has 1 possible square
-        possible_checks = len - [y_idx, x_idx].max - 1
-        # puts "  possible_checks: #{possible_checks}"
-
-        for step in 1..(possible_checks) do
+        for step in 1...(possible_squares(y_idx, x_idx)) do
           # puts "  Step #{step}"
-          top_right = map[y_idx][x_idx + step] == "#"
-          bot_left = map[y_idx + step][x_idx] == "#"
-          bot_right = map[y_idx + step][x_idx + step] == "#"
-
-          # puts "      x: #{x_idx + step} y: #{y_idx} = #{map[y_idx][x_idx + step]}"
-          # puts "      x: #{x_idx + step} y: #{y_idx + step} = #{map[y_idx + step][x_idx + step]}"
-          # puts "      x: #{x_idx} y: #{y_idx + step} = #{map[y_idx + step][x_idx]}"
-
-          if top_right && bot_left && bot_right
-            total_squares += 1 
-          end
+          total_squares += 1 if is_square?(y_idx, x_idx, step)
         end
       end
     end
@@ -138,6 +120,20 @@ class Day3
 
   def parse_map(input)
     input.split("\n").map(&:lstrip)
+  end
+
+  def possible_squares(y_idx, x_idx)
+    map.length - [y_idx, x_idx].max
+  end
+
+  def is_square?(y_idx, x_idx, step)
+    top_right = map[y_idx][x_idx + step] == "#"
+    bot_left = map[y_idx + step][x_idx] == "#"
+    bot_right = map[y_idx + step][x_idx + step] == "#"
+    # puts "      x: #{x_idx + step} y: #{y_idx} = #{map[y_idx][x_idx + step]}"
+    # puts "      x: #{x_idx + step} y: #{y_idx + step} = #{map[y_idx + step][x_idx + step]}"
+    # puts "      x: #{x_idx} y: #{y_idx + step} = #{map[y_idx + step][x_idx]}"
+    top_right && bot_left && bot_right
   end
 end
 
@@ -216,5 +212,5 @@ def day3_part2_tests
 
 end
 
-# day3_part1_tests
+day3_part1_tests
 puts Day3.new(File.read('day3.txt')).count_squares
