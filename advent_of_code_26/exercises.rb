@@ -87,3 +87,57 @@ def day2_tests
   puts day2.program_distance(program: "roygbvroygbvroygbv", longest: true)
   puts day2.program_distance(longest: true)
 end
+
+class Day4
+  def self.total_instructions(input)
+    total = 0
+    input.each do |line|
+      line_min = min_line_instructions(line)
+      puts "#{line_min}: #{line}"
+      total += line_min
+    end
+
+    puts total
+  end
+
+  def self.min_line_instructions(line)
+    (line.length - 1).times do |i|
+      new_str = line[0..i] * (line.length.to_f / (i + 1)).ceil
+      # return i + 1 if new_str[0...line.length] == line # how to do it without '?'
+      return i + 1 if easy_mode_pattern_matches(new_str, line)
+    end
+
+    line.length
+  end
+
+  def self.easy_mode_pattern_matches(new_str, line)
+    # new_str.gsub('?', '.')
+    # line.match?(new_str)
+
+    # easy version. allows ? to be copied.
+    line.length.times do |i|
+      return false unless line[i] == "?" || new_str[i] == "?" || line[i] == new_str[i]
+    end
+
+    true
+  end
+
+  def self.pattern_matches(new_str, line)
+
+  end
+end
+
+def day4_tests
+  line1 = "rgbrgbrgbr"
+  line2 = "?rv"
+  line3 = "o??v???y"
+  line4 = "??bg?v??"
+  line5 = "??b?????"
+  line6 = "???"
+
+  input = [line1, line2, line3, line4, line5, line6]
+
+  Day4.total_instructions(input)
+end
+
+day4_tests
