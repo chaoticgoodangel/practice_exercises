@@ -240,6 +240,49 @@ class Day3
   end
 end
 
+class Day3Part1
+  def initialize(input)
+    @map = parse_map(input)
+  end
+
+  def count_squares
+    total_squares = 0
+    len = map.length
+
+    (len - 1).times do |y_idx|
+      (len - 1).times do |x_idx|
+        next unless map[y_idx][x_idx] == "#"
+
+        # Check for all squares starting at x, y (map[y][x])
+        for step in 1...(possible_squares(y_idx, x_idx)) do
+          total_squares += 1 if is_square?(y_idx, x_idx, step)
+        end
+      end
+    end
+
+    total_squares
+  end
+
+  private
+
+  attr_reader :map
+
+  def parse_map(input)
+    input.split("\n").map(&:lstrip)
+  end
+
+  def possible_squares(y_idx, x_idx)
+    map.length - [y_idx, x_idx].max
+  end
+
+  def is_square?(y_idx, x_idx, step)
+    top_right = map[y_idx][x_idx + step] == "#"
+    bot_left = map[y_idx + step][x_idx] == "#"
+    bot_right = map[y_idx + step][x_idx + step] == "#"
+    top_right && bot_left && bot_right
+  end
+end
+
 def day3_part1_tests
   map11 = "#...#
           .....
@@ -302,14 +345,50 @@ def day3_part1_tests
 
   maps_to_total_squares.each do |count, map_array|
     map_array.each_with_index do |map, i|
-      result = Day3.new(map).count_squares(rotated: false)
+      result = Day3Part1.new(map).count_squares
       puts "Map ##{i} for count #{count} found #{result} squares" if result != count
-      # puts "Map ##{i} for count #{count} found #{result} squares#{result == count ? "." : "!!!!!!!"}"
     end
   end
 
   puts "Completed tests"
 end
+
+class Day3Part2
+  def initialize(input)
+    @map = parse_map(input)
+  end
+
+  def count_squares
+    square_coords = []
+    len = map.length
+
+    (len - 1).times do |y|
+      (len - 1).times do |x|
+        # Check for all squares starting at x, y (map[y][x])
+        for step in 1...(possible_sizes(y_idx, x_idx)) do
+          square_coords << squares(y_idx, x_idx, step)
+        end
+      end
+    end
+
+
+    return square_coords.uniq.length
+  end
+
+  private
+
+  attr_reader :map
+
+  def parse_map(input)
+    input.split("\n").map(&:lstrip)
+  end
+
+  def possible_sizes(y_idx, x_idx)
+    map.length - [y_idx, x_idx].max
+  end
+end
+
+
 
 def day3_part2_tests
   map11 = "#...#
@@ -378,5 +457,5 @@ def day3_part2_tests
   end
 end
 
-day3_part2_tests
+# day3_part1_tests
 # puts Day3.new(File.read('day3.txt')).count_squares
