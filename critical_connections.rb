@@ -56,28 +56,3 @@ end
 
 puts find_critical_map(4, [[0,1],[1,2],[2,0],[1,3]]).to_s
 puts find_critical_map(5, [[0,1],[1,2],[2,3],[3,4]]).to_s
-
-
-def circular_connections(n, connections)
-  map = build_map(connections)
-  map.each do |node, links|
-    if links.length > 2
-      return true
-    end
-  end
-  return false
-end
-
-puts circular_connections(5, [
-  [0,1],
-  [0,2],
-  [1,3],
-  [2,4]
-])
-
-puts circular_connections(4, [
-  [0,1],
-  [1,2],
-  [2,3],
-  [3,1]
-])

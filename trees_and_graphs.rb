@@ -115,48 +115,110 @@ class DoublyLinkedList
   end
 end
 
-list = DoublyLinkedList.new
-# puts "Nil: #{list.get_list || "nil"}"
-list.push_front(1)
-list.push_front(2)
-list.push_back(3)
-# puts "2, 1, 3: #{list.get_list}"
+def doubly_linked_tests
+  list = DoublyLinkedList.new
+  # puts "Nil: #{list.get_list || "nil"}"
+  list.push_front(1)
+  list.push_front(2)
+  list.push_back(3)
+  # puts "2, 1, 3: #{list.get_list}"
 
-list.insert_at(0, 5)
-# puts "5, 2, 1, 3: #{list.get_list}"
+  list.insert_at(0, 5)
+  # puts "5, 2, 1, 3: #{list.get_list}"
 
-list.insert_at(25, 3)
-# puts "Error, so 5, 2, 1, 3: #{list.get_list}"
+  list.insert_at(25, 3)
+  # puts "Error, so 5, 2, 1, 3: #{list.get_list}"
 
-list.insert_at(23.23, 2)
-# puts "Error, so 5, 2, 1, 3: #{list.get_list}"
+  list.insert_at(23.23, 2)
+  # puts "Error, so 5, 2, 1, 3: #{list.get_list}"
 
-list.insert_at(1, 6)
-# puts "5, 6, 2, 1, 3: #{list.get_list}"
+  list.insert_at(1, 6)
+  # puts "5, 6, 2, 1, 3: #{list.get_list}"
 
-list.insert_at(3, 7)
-puts "5, 6, 2, 7, 1, 3:   #{list.get_list}"
+  list.insert_at(3, 7)
+  puts "5, 6, 2, 7, 1, 3:   #{list.get_list}"
 
-list.remove_at(2)
-puts "5, 6, 7, 1, 3:      #{list.get_list}"
+  list.remove_at(2)
+  puts "5, 6, 7, 1, 3:      #{list.get_list}"
 
-list.remove_at(5)
-puts "Error/no change:    #{list.get_list}"
+  list.remove_at(5)
+  puts "Error/no change:    #{list.get_list}"
 
-list.remove_at(0)
-puts "6, 7, 1, 3:         #{list.get_list}"
+  list.remove_at(0)
+  puts "6, 7, 1, 3:         #{list.get_list}"
 
-puts list.find(5)
-puts list.find(6)
-puts list.find(7)
-puts list.find(1)
-puts list.find(3)
+  puts list.find(5)
+  puts list.find(6)
+  puts list.find(7)
+  puts list.find(1)
+  puts list.find(3)
 
-list.push_back("ope")
-puts list.find("ope")
+  list.push_back("ope")
+  puts list.find("ope")
 
-puts "Front: #{list.front}"
-puts "Back: #{list.back}"
+  puts "Front: #{list.front}"
+  puts "Back: #{list.back}"
 
-list.reverse
-puts list.get_list
+  list.reverse
+  puts list.get_list
+end
+
+class CircularReferences
+  # Given the number of nodes n (with ids 0 to n - 1) and a list edges, where edges[i] = [u, v] indicates 
+  # that node u directly references node v, return true if the structure contains any circular reference, 
+  # otherwise return false.
+
+  def test
+    n = 5,
+    edges = [
+      [0,1],
+      [1,2],
+      [2,3],
+      [3,4],
+      [4,2],
+      [2,0],
+      [2,5]
+    ]
+
+    map = build_map(n, edges)
+    print_map(map)
+
+    puts find_circular_refs(map, 0)
+    puts find_circular_refs_with_branches(map)
+  end
+
+
+  def build_map(n, edges)
+    nodes = {}
+    edges.each do |edge|
+      nodes[edge[0]] ||= []
+      nodes[edge[0]] << edge[1]
+    end
+
+    nodes
+  end
+
+  def print_map(map)
+    map.each do |k, children|
+      puts "Node #{k}: Children = #{children.join(",")}"
+    end
+  end
+
+  def find_circular_refs(map, node, visited = [])
+    return true if visited.include?(map[node])
+    visited << map[node]
+    map[node].each do |child|
+      found = find_circular_refs(map, child, visited)
+      return found if found
+    end if map[node]
+    return false
+  end
+
+  def find_circular_refs_with_branches(map)
+    map.each do |node, children|
+      found = find_circular_refs(map, node)
+      return found if found
+    end
+    return false
+  end
+end
